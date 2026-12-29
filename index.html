@@ -14,7 +14,7 @@
       --text-muted: #a3aebd;
       --accent-orange: #ff6b2b;
       --accent-cyan: #22d3ee;
-      --max-w: 1180px;
+      --max-w: 1220px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,7 +34,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(11, 13, 16, 0.88);
+      background: rgba(11, 13, 16, 0.9);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
@@ -76,14 +76,14 @@
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.72rem 1.25rem;
+      gap: 0.45rem;
+      padding: 0.68rem 1.15rem;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       border: 1px solid transparent;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
     .btn:hover { transform: translateY(-1px); }
     .btn-primary { background: var(--accent-orange); color: #0b0d10; }
@@ -92,21 +92,19 @@
 
     /* Hero */
     .hero {
-      position: relative;
-      min-height: 78vh;
+      min-height: 74vh;
       display: flex;
       align-items: center;
-      overflow: hidden;
       border-bottom: 1px solid var(--border);
       background:
-        linear-gradient(90deg, rgba(11,13,16,0.94) 0%, rgba(11,13,16,0.72) 58%, rgba(11,13,16,0.9) 100%),
+        linear-gradient(90deg, rgba(11,13,16,0.95) 0%, rgba(11,13,16,0.74) 60%, rgba(11,13,16,0.92) 100%),
         url("media/hero-bg.jpg") center/cover no-repeat;
     }
     .hero-inner {
       max-width: var(--max-w);
       width: 100%;
       margin: 0 auto;
-      padding: 4.5rem 1.5rem;
+      padding: 4.25rem 1.5rem;
       display: grid;
       grid-template-columns: 1.4fr 0.6fr;
       gap: 2rem;
@@ -114,26 +112,16 @@
     }
     .kicker {
       font-size: 0.8rem;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--accent-cyan);
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.7rem;
       font-weight: 700;
     }
-    h1 {
-      font-size: clamp(2.4rem, 5vw, 4.1rem);
-      line-height: 1.05;
-      font-weight: 850;
-      margin-bottom: 1rem;
-    }
+    h1 { font-size: clamp(2.3rem, 4.8vw, 3.9rem); line-height: 1.06; font-weight: 850; margin-bottom: 1rem; }
     h1 span { color: var(--accent-orange); }
-    .hero-sub {
-      max-width: 58ch;
-      color: var(--text-muted);
-      font-size: 1.05rem;
-      margin-bottom: 1.6rem;
-    }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-bottom: 1.5rem; }
+    .hero-sub { max-width: 60ch; color: var(--text-muted); font-size: 1.02rem; margin-bottom: 1.5rem; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 1.35rem; }
     .socials { display: flex; gap: 1.1rem; font-size: 0.9rem; color: var(--text-muted); }
     .socials a:hover { color: var(--accent-orange); }
     .hero-quote {
@@ -146,88 +134,81 @@
     }
 
     /* Sections */
-    .section {
-      max-width: var(--max-w);
-      margin: 0 auto;
-      padding: 4.5rem 1.5rem;
-    }
+    .section { max-width: var(--max-w); margin: 0 auto; padding: 4.25rem 1.5rem; }
     .section-label {
       font-size: 0.78rem;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--accent-cyan);
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.45rem;
       font-weight: 700;
     }
-    h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 1rem; }
+    h2 { font-size: clamp(1.65rem, 3vw, 2.35rem); margin-bottom: 0.9rem; }
 
     /* About */
-    .about-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.25fr;
-      gap: 2.5rem;
-      align-items: start;
-    }
-    .pillars {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-    }
+    .about-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 2.25rem; align-items: start; }
+    .pillars { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
     .pillar, .stat, .project-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 12px;
     }
-    .pillar { padding: 1.25rem; }
-    .pillar h3 { font-size: 1rem; color: var(--accent-cyan); margin-bottom: 0.35rem; }
-    .pillar p { font-size: 0.9rem; color: var(--text-muted); }
+    .pillar { padding: 1.2rem; }
+    .pillar h3 { font-size: 0.98rem; color: var(--accent-cyan); margin-bottom: 0.35rem; }
+    .pillar p { font-size: 0.88rem; color: var(--text-muted); }
 
-    .stats {
-      margin-top: 1.5rem;
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 1rem;
-    }
-    .stat { padding: 1.1rem; text-align: center; }
-    .stat strong { display: block; font-size: 1.5rem; color: var(--accent-orange); }
-    .stat span { font-size: 0.82rem; color: var(--text-muted); }
+    .stats { margin-top: 1.4rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+    .stat { padding: 1.05rem; text-align: center; }
+    .stat strong { display: block; font-size: 1.45rem; color: var(--accent-orange); }
+    .stat span { font-size: 0.8rem; color: var(--text-muted); }
 
-    /* Projects & Media */
-    .projects-header {
+    /* Filters */
+    .projects-top {
       display: flex;
       justify-content: space-between;
       align-items: end;
       gap: 1rem;
-      margin-bottom: 1.75rem;
       flex-wrap: wrap;
+      margin-bottom: 1.5rem;
     }
-    .projects-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.35rem;
+    .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .filter-btn {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.42rem 0.9rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
     }
+    .filter-btn.active {
+      background: var(--accent-orange);
+      color: #0b0d10;
+      border-color: var(--accent-orange);
+    }
+
+    /* Cards */
+    .projects-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.3rem; }
     .project-card { overflow: hidden; display: flex; flex-direction: column; }
+    .project-card.hidden { display: none; }
+
     .media-stage {
       position: relative;
       aspect-ratio: 16 / 10;
-      background: #090b0e;
+      background: #080a0d;
       overflow: hidden;
     }
     .media-stage img,
-    .media-stage video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .media-stage video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .media-toggle {
       position: absolute;
-      top: 0.65rem;
-      right: 0.65rem;
+      top: 0.6rem;
+      right: 0.6rem;
       display: flex;
-      gap: 0.35rem;
-      background: rgba(11, 13, 16, 0.82);
-      padding: 0.25rem;
+      gap: 0.3rem;
+      background: rgba(11, 13, 16, 0.86);
+      padding: 0.24rem;
       border-radius: 8px;
       border: 1px solid var(--border);
     }
@@ -235,33 +216,30 @@
       background: transparent;
       color: var(--text-muted);
       border: 0;
-      padding: 0.28rem 0.55rem;
+      padding: 0.26rem 0.55rem;
       border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: 0.74rem;
+      font-weight: 700;
       cursor: pointer;
     }
-    .media-toggle button.active {
-      background: var(--accent-orange);
-      color: #0b0d10;
-    }
-    .project-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.6rem; flex: 1; }
-    .project-tag { font-size: 0.8rem; color: var(--accent-cyan); font-weight: 600; }
-    .project-body p { font-size: 0.92rem; color: var(--text-muted); flex: 1; }
-    .project-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 0.5rem; }
+    .media-toggle button.active { background: var(--accent-orange); color: #0b0d10; }
 
-    /* CTA Banner */
+    .project-body { padding: 1.2rem; display: flex; flex-direction: column; gap: 0.55rem; flex: 1; }
+    .project-meta { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.76rem; font-weight: 700; }
+    .project-site { color: var(--accent-orange); text-transform: uppercase; letter-spacing: 0.06em; }
+    .project-tag { color: var(--accent-cyan); }
+    .project-body h3 { font-size: 1.08rem; line-height: 1.3; }
+    .project-body p { font-size: 0.9rem; color: var(--text-muted); flex: 1; }
+    .project-footer { padding-top: 0.5rem; display: flex; justify-content: space-between; align-items: center; }
+
+    /* CTA */
     .cta-banner {
       border-top: 1px solid var(--border);
       background:
-        linear-gradient(90deg, rgba(11,13,16,0.92), rgba(11,13,16,0.72)),
+        linear-gradient(90deg, rgba(11,13,16,0.93), rgba(11,13,16,0.74)),
         url("media/cta-bg.jpg") center/cover no-repeat;
     }
-    .cta-inner {
-      max-width: var(--max-w);
-      margin: 0 auto;
-      padding: 4.5rem 1.5rem;
-    }
+    .cta-inner { max-width: var(--max-w); margin: 0 auto; padding: 4.25rem 1.5rem; }
 
     /* Modal */
     .modal {
@@ -269,13 +247,13 @@
       inset: 0;
       display: none;
       place-items: center;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.84);
       padding: 1.5rem;
       z-index: 100;
     }
     .modal.open { display: grid; }
     .modal-box {
-      width: min(920px, 100%);
+      width: min(940px, 100%);
       background: var(--bg-elevated);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -296,9 +274,9 @@
       padding: 0.3rem 0.65rem;
       cursor: pointer;
     }
-    .modal video { width: 100%; max-height: 70vh; background: #000; display: block; }
+    .modal video { width: 100%; max-height: 72vh; background: #000; display: block; }
 
-    @media (max-width: 920px) {
+    @media (max-width: 980px) {
       .hero-inner, .about-grid, .projects-grid { grid-template-columns: 1fr; }
       .hero-quote { justify-self: start; }
       .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -329,12 +307,12 @@
         <div class="kicker">Industrial Engineer • Lean Six Sigma Green Belt • Automation</div>
         <h1>Hi, I'm <span>Philani</span> Sithole</h1>
         <p class="hero-sub">
-          BEngTech Industrial Engineering graduate (DUT) building data-driven operations,
-          Power BI &amp; 3D digital twins, Power Platform workflows, and asset management systems
-          in Durban, South Africa.
+          BEngTech Industrial Engineering graduate (DUT) specializing in Lean Six Sigma,
+          digital twins (2D &amp; 3D/GLB), Power BI reliability analytics (MTBF/MTTR),
+          AI-assisted workflows, and millwright maintenance portals.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#projects">View My Work →</a>
+          <a class="btn btn-primary" href="#projects">View All 7 Workstreams →</a>
           <a class="btn btn-ghost" href="resume.pdf" download>Download Resume ↓</a>
         </div>
         <div class="socials">
@@ -354,60 +332,65 @@
       <div>
         <div class="section-label">About Me</div>
         <h2>More Than Just <span>Process Maps</span></h2>
-        <p style="color: var(--text-muted); margin-bottom: 1.25rem;">
-          Graduate Intern – Industrial Engineer in Asset Management at City Logistics (Durban),
-          following 8 Continuous Improvement projects at ASSA ABLOY. I combine Kaizen, DMAIC,
-          and line balancing with Power BI, SketchUp/3DBI, Smartsheet, and Power Automate.
+        <p style="color: var(--text-muted); margin-bottom: 1.2rem;">
+          Delivering operational improvements across <strong>ArcelorMittal</strong>
+          (2D warehouse digital twin, line balancing, DMAIC shortage reduction,
+          weekly consumables allocation, AI pickup-list scanning, waste walks, and time studies)
+          and <strong>City Logistics</strong> (SketchUp/GLB instance extraction, Power BI
+          MTBF/MTTR &amp; 25th-percentile Gantt forecasting, and the Millwrights Maintenance Portal).
         </p>
-        <a class="btn btn-ghost" href="#projects">Explore Case Studies →</a>
+        <a class="btn btn-ghost" href="#projects">Browse Video Walkthroughs →</a>
       </div>
 
       <div class="pillars">
         <div class="pillar">
-          <h3>Continuous Improvement</h3>
-          <p>DMAIC, 8D Kaizen, Poka-Yoke, time studies, and line balancing (85% → 97%).</p>
+          <h3>Lean Six Sigma &amp; CI</h3>
+          <p>DMAIC, waste walks, time studies, line balancing (85% → 97%), and multi-project CI.</p>
         </div>
         <div class="pillar">
-          <h3>3D &amp; BI Analytics</h3>
-          <p>Power BI DAX, SPC/Cpk tracking, quartile maintenance Gantt charts, and SketchUp 3DBI.</p>
+          <h3>2D &amp; 3D Digital Twins</h3>
+          <p>2D movement/slotting cost twins and SketchUp → GLB component-instance extraction.</p>
         </div>
         <div class="pillar">
-          <h3>Low-Code Automation</h3>
-          <p>Power Apps, Power Automate, Smartsheet checklists, and Teams approval flows.</p>
+          <h3>Reliability Analytics</h3>
+          <p>Power BI MTBF/MTTR tracking and 25th-percentile repair-interval Gantt forecasting.</p>
         </div>
         <div class="pillar">
-          <h3>Asset Reliability</h3>
-          <p>Preventative maintenance portals, spares tracking, and multi-branch facility audits.</p>
+          <h3>Portals &amp; AI Workflows</h3>
+          <p>Millwright maintenance portal, spares/condition checklists, Smartsheet, and AI scanning.</p>
         </div>
       </div>
     </div>
 
     <div class="stats">
-      <div class="stat"><strong>8</strong><span>CI Projects (ASSA ABLOY)</span></div>
-      <div class="stat"><strong>R84.4k</strong><span>Annualized Labor Savings</span></div>
-      <div class="stat"><strong>97%</strong><span>Line Balance Efficiency</span></div>
-      <div class="stat"><strong>6</strong><span>Industry Certifications</span></div>
+      <div class="stat"><strong>R85k+</strong><span>Projected Labor/Move Savings</span></div>
+      <div class="stat"><strong>85%→97%</strong><span>Line Balance Efficiency</span></div>
+      <div class="stat"><strong>40m→&lt;15m</strong><span>Stores Requisition Wait</span></div>
+      <div class="stat"><strong>8m→&lt;2m</strong><span>Shortage Capture (AI)</span></div>
     </div>
   </section>
 
   <section id="projects" class="section">
-    <div class="projects-header">
+    <div class="projects-top">
       <div>
-        <div class="section-label">Featured Projects</div>
-        <h2>Images &amp; Walkthrough Videos</h2>
+        <div class="section-label">Project Categories</div>
+        <h2>Images &amp; Videos by Workstream</h2>
       </div>
-      <span style="color: var(--text-muted); font-size: 0.9rem;">
-        Toggle between photo and inline MP4, or open full-screen demo
-      </span>
+      <div class="filters" role="tablist" aria-label="Filter projects">
+        <button type="button" class="filter-btn active" data-filter="all">All (7)</button>
+        <button type="button" class="filter-btn" data-filter="arcelormittal">ArcelorMittal</button>
+        <button type="button" class="filter-btn" data-filter="city-logistics">City Logistics</button>
+        <button type="button" class="filter-btn" data-filter="automation">AI &amp; Portals</button>
+      </div>
     </div>
 
     <div class="projects-grid">
-      <!-- Project 1 -->
-      <article class="project-card" data-video="media/assa-abloy-demo.mp4" data-title="ASSA ABLOY CI & Kanban Automation">
+      <!-- 1. ArcelorMittal 2D Digital Twin -->
+      <article class="project-card" data-cats="arcelormittal" data-video="media/am-2d-twin.mp4" data-title="ArcelorMittal — 2D Warehouse Digital Twin & Cost Model">
         <div class="media-stage">
-          <img class="media-img" src="media/assa-abloy-thumb.jpg" alt="ASSA ABLOY line balancing and Kanban project" />
+          <img class="media-img" src="media/am-2d-twin.jpg" alt="ArcelorMittal 2D warehouse digital twin" />
           <video class="media-vid" muted loop playsinline preload="metadata" style="display:none;">
-            <source src="media/assa-abloy-demo.mp4" type="video/mp4" />
+            <source src="media/am-2d-twin.mp4" type="video/mp4" />
           </video>
           <div class="media-toggle">
             <button type="button" class="active" data-mode="img">Photo</button>
@@ -415,21 +398,19 @@
           </div>
         </div>
         <div class="project-body">
-          <div class="project-tag">Lean • Power Apps • Power Automate</div>
-          <h3>ASSA ABLOY CI &amp; Kanban Flow</h3>
-          <p>Raised output from 49 to 54 u/hr, cut shortage capture from 8m to 2m, and delivered R84,417 in annualized savings.</p>
-          <div class="project-footer">
-            <button type="button" class="btn btn-ghost open-modal">Watch Demo ▶</button>
-          </div>
+          <div class="project-meta"><span class="project-site">ArcelorMittal</span><span class="project-tag">2D Digital Twin</span></div>
+          <h3>2D Warehouse Twin &amp; Slotting Cost Model</h3>
+          <p>Mapped product movement and shelf-capture costs in 2D; modeled relocation savings exceeding R85,000 in labor/movement costs.</p>
+          <div class="project-footer"><button type="button" class="btn btn-ghost open-modal">Watch Video ▶</button></div>
         </div>
       </article>
 
-      <!-- Project 2 -->
-      <article class="project-card" data-video="media/3d-warehouse-demo.mp4" data-title="3D Warehouse Digital Twin & Maintenance Gantt">
+      <!-- 2. ArcelorMittal Line Balancing -->
+      <article class="project-card" data-cats="arcelormittal" data-video="media/am-line-balancing.mp4" data-title="ArcelorMittal — Line Balancing & Output Improvement">
         <div class="media-stage">
-          <img class="media-img" src="media/3d-warehouse-thumb.jpg" alt="SketchUp 3D warehouse linked to Power BI" />
+          <img class="media-img" src="media/am-line-balancing.jpg" alt="ArcelorMittal line balancing study" />
           <video class="media-vid" muted loop playsinline preload="metadata" style="display:none;">
-            <source src="media/3d-warehouse-demo.mp4" type="video/mp4" />
+            <source src="media/am-line-balancing.mp4" type="video/mp4" />
           </video>
           <div class="media-toggle">
             <button type="button" class="active" data-mode="img">Photo</button>
@@ -437,21 +418,19 @@
           </div>
         </div>
         <div class="project-body">
-          <div class="project-tag">SketchUp • 3DBI • Power BI</div>
-          <h3>3D Warehouse &amp; PM Gantt</h3>
-          <p>Interactive 3D facility layout integrated with Power BI and lower-quartile repair interval forecasting.</p>
-          <div class="project-footer">
-            <button type="button" class="btn btn-ghost open-modal">Watch Demo ▶</button>
-          </div>
+          <div class="project-meta"><span class="project-site">ArcelorMittal</span><span class="project-tag">Line Balancing</span></div>
+          <h3>Line Balancing (85% → 97%)</h3>
+          <p>Rebalanced work stations to lift line balance efficiency from 85% to 97% and increase hourly output per CV metrics.</p>
+          <div class="project-footer"><button type="button" class="btn btn-ghost open-modal">Watch Video ▶</button></div>
         </div>
       </article>
 
-      <!-- Project 3 -->
-      <article class="project-card" data-video="media/millwright-portal-demo.mp4" data-title="Millwrights Maintenance & Spares Portal">
+      <!-- 3. ArcelorMittal DMAIC Shortages & Requisition -->
+      <article class="project-card" data-cats="arcelormittal automation" data-video="media/am-dmaic-requisition.mp4" data-title="ArcelorMittal — DMAIC Shortages & Requisition System">
         <div class="media-stage">
-          <img class="media-img" src="media/millwright-portal-thumb.jpg" alt="Millwrights maintenance portal preview" />
+          <img class="media-img" src="media/am-dmaic-requisition.jpg" alt="ArcelorMittal DMAIC shortage reduction and requisition workflow" />
           <video class="media-vid" muted loop playsinline preload="metadata" style="display:none;">
-            <source src="media/millwright-portal-demo.mp4" type="video/mp4" />
+            <source src="media/am-dmaic-requisition.mp4" type="video/mp4" />
           </video>
           <div class="media-toggle">
             <button type="button" class="active" data-mode="img">Photo</button>
@@ -459,12 +438,90 @@
           </div>
         </div>
         <div class="project-body">
-          <div class="project-tag">HTML • Smartsheet • Power Automate</div>
-          <h3>Millwrights Maintenance Portal</h3>
-          <p>Branch condition checklists with automated PDF exports and predictive PM triggers for assets scoring below 70.</p>
-          <div class="project-footer">
-            <button type="button" class="btn btn-ghost open-modal">Watch Demo ▶</button>
+          <div class="project-meta"><span class="project-site">ArcelorMittal</span><span class="project-tag">DMAIC • Workflow</span></div>
+          <h3>DMAIC Shortages &amp; Requisition System</h3>
+          <p>Root-caused forecasting, supplier defect returns (unbuffered buying), floor defects &amp; planning; replaced walk-up slips with supervisor-approved requests (40m → &lt;15m).</p>
+          <div class="project-footer"><button type="button" class="btn btn-ghost open-modal">Watch Video ▶</button></div>
+        </div>
+      </article>
+
+      <!-- 4. ArcelorMittal Consumables & AI Scanner -->
+      <article class="project-card" data-cats="arcelormittal automation" data-video="media/am-ai-scanner.mp4" data-title="ArcelorMittal — Weekly Consumables & AI Pickup Scanner">
+        <div class="media-stage">
+          <img class="media-img" src="media/am-ai-scanner.jpg" alt="ArcelorMittal AI shortage scanner" />
+          <video class="media-vid" muted loop playsinline preload="metadata" style="display:none;">
+            <source src="media/am-ai-scanner.mp4" type="video/mp4" />
+          </video>
+          <div class="media-toggle">
+            <button type="button" class="active" data-mode="img">Photo</button>
+            <button type="button" data-mode="vid">Video</button>
           </div>
+        </div>
+        <div class="project-body">
+          <div class="project-meta"><span class="project-site">ArcelorMittal</span><span class="project-tag">Phase 1 &amp; 2 AI</span></div>
+          <h3>Consumables Allocation &amp; AI Scanner</h3>
+          <p>Phase 1 allocated weekly consumables from form frequency; Phase 2 used AI to scan marked pickup lists, cutting shortage logging from &gt;8m to &lt;2m.</p>
+          <div class="project-footer"><button type="button" class="btn btn-ghost open-modal">Watch Video ▶</button></div>
+        </div>
+      </article>
+
+      <!-- 5. ArcelorMittal Waste Walks, Time Studies & CI -->
+      <article class="project-card" data-cats="arcelormittal" data-video="media/am-waste-walks.mp4" data-title="ArcelorMittal — Waste Walks, Time Studies & CI Projects">
+        <div class="media-stage">
+          <img class="media-img" src="media/am-waste-walks.jpg" alt="ArcelorMittal waste walks and time studies" />
+          <video class="media-vid" muted loop playsinline preload="metadata" style="display:none;">
+            <source src="media/am-waste-walks.mp4" type="video/mp4" />
+          </video>
+          <div class="media-toggle">
+            <button type="button" class="active" data-mode="img">Photo</button>
+            <button type="button" data-mode="vid">Video</button>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="project-meta"><span class="project-site">ArcelorMittal</span><span class="project-tag">Gemba • Time Studies</span></div>
+          <h3>Waste Walks, Time Studies &amp; CI</h3>
+          <p>Executed recurring waste walks, multi-operation time studies, and Continuous Improvement initiatives across production lines.</p>
+          <div class="project-footer"><button type="button" class="btn btn-ghost open-modal">Watch Video ▶</button></div>
+        </div>
+      </article>
+
+      <!-- 6. City Logistics 3D GLB + Power BI MTBF/MTTR + Gantt -->
+      <article class="project-card" data-cats="city-logistics" data-video="media/cl-3d-glb-powerbi.mp4" data-title="City Logistics — SketchUp/GLB Extractor, Power BI MTBF/MTTR & Gantt">
+        <div class="media-stage">
+          <img class="media-img" src="media/cl-3d-glb-powerbi.jpg" alt="City Logistics 3D warehouse GLB and Power BI MTBF MTTR" />
+          <video class="media-vid" muted loop playsinline preload="metadata" style="display:none;">
+            <source src="media/cl-3d-glb-powerbi.mp4" type="video/mp4" />
+          </video>
+          <div class="media-toggle">
+            <button type="button" class="active" data-mode="img">Photo</button>
+            <button type="button" data-mode="vid">Video</button>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="project-meta"><span class="project-site">City Logistics</span><span class="project-tag">GLB • Power BI • Gantt</span></div>
+          <h3>3D GLB Twin, MTBF/MTTR &amp; Gantt Logic</h3>
+          <p>Exported SketchUp warehouse to GLB, extracted instance names via HTML, linked Smartsheet job cards to Power BI, and forecast next PM dates using the 25th-percentile repair interval.</p>
+          <div class="project-footer"><button type="button" class="btn btn-ghost open-modal">Watch Video ▶</button></div>
+        </div>
+      </article>
+
+      <!-- 7. City Logistics Millwrights Maintenance Portal -->
+      <article class="project-card" data-cats="city-logistics automation" data-video="media/cl-millwright-portal.mp4" data-title="City Logistics — Millwrights Maintenance Portal, Spares & Condition Checks">
+        <div class="media-stage">
+          <img class="media-img" src="media/cl-millwright-portal.jpg" alt="Millwrights maintenance portal, spares, and condition checks" />
+          <video class="media-vid" muted loop playsinline preload="metadata" style="display:none;">
+            <source src="media/cl-millwright-portal.mp4" type="video/mp4" />
+          </video>
+          <div class="media-toggle">
+            <button type="button" class="active" data-mode="img">Photo</button>
+            <button type="button" data-mode="vid">Video</button>
+          </div>
+        </div>
+        <div class="project-body">
+          <div class="project-meta"><span class="project-site">City Logistics</span><span class="project-tag">Portal • Spares • PM</span></div>
+          <h3>Millwrights Portal, Spares &amp; Checks</h3>
+          <p>Web portal for capturing job cards, viewing Gantt schedules, tracking spares, and running facility condition checklists linked to automated PDF reports and maintenance triggers.</p>
+          <div class="project-footer"><button type="button" class="btn btn-ghost open-modal">Watch Video ▶</button></div>
         </div>
       </article>
     </div>
@@ -474,8 +531,8 @@
     <div class="cta-inner">
       <div class="section-label">Let's Build Something Great</div>
       <h2>Ready to Optimize Operations?</h2>
-      <p style="color: var(--text-muted); max-width: 52ch; margin-bottom: 1.4rem;">
-        Open to Industrial Engineering, operational excellence, analytics, and SME automation collaborations.
+      <p style="color: var(--text-muted); max-width: 54ch; margin-bottom: 1.35rem;">
+        Open to Industrial Engineering, reliability analytics, digital twin, and SME automation opportunities.
       </p>
       <a class="btn btn-primary" href="mailto:philani@example.com">Get In Touch →</a>
     </div>
@@ -492,8 +549,27 @@
   </div>
 
   <script>
-    // Per-card Photo / Inline Video toggle
-    document.querySelectorAll(".project-card").forEach((card) => {
+    // Category filters
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const cards = document.querySelectorAll(".project-card");
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const filter = btn.dataset.filter;
+        filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        cards.forEach((card) => {
+          const cats = card.dataset.cats.split(" ");
+          card.classList.toggle("hidden", filter !== "all" && !cats.includes(filter));
+        });
+      });
+    });
+
+    // Per-card Photo / Inline Video toggle & modal
+    const modal = document.getElementById("videoModal");
+    const modalVideo = document.getElementById("modalVideo");
+    const modalTitle = document.getElementById("modalTitle");
+
+    cards.forEach((card) => {
       const img = card.querySelector(".media-img");
       const vid = card.querySelector(".media-vid");
       const btns = card.querySelectorAll(".media-toggle button");
@@ -502,7 +578,6 @@
         btn.addEventListener("click", () => {
           const mode = btn.dataset.mode;
           btns.forEach((b) => b.classList.toggle("active", b === btn));
-
           if (mode === "vid") {
             img.style.display = "none";
             vid.style.display = "block";
@@ -523,10 +598,6 @@
         modalVideo.play().catch(() => {});
       });
     });
-
-    const modal = document.getElementById("videoModal");
-    const modalVideo = document.getElementById("modalVideo");
-    const modalTitle = document.getElementById("modalTitle");
 
     function closeModal() {
       modalVideo.pause();
