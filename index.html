@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Philani Sithole | Industrial Engineering & Digital Automation</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
       --navy: #071324;
@@ -17,6 +18,7 @@
       --line-light: rgba(11, 25, 44, 0.12);
       --line-dark: rgba(255, 255, 255, 0.16);
       --max: 1180px;
+      --glow: 0 0 32px rgba(22, 119, 255, 0.35);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,13 +28,15 @@
       background: var(--white);
       color: var(--ink);
       line-height: 1.6;
+      overflow-x: hidden;
     }
     a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
 
     /* Nav */
     .nav {
-      position: sticky; top: 0; z-index: 60;
-      background: rgba(7, 19, 36, 0.92); backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 90;
+      background: rgba(7, 19, 36, 0.94); backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line-dark); color: var(--white);
     }
     .nav-inner {
@@ -42,7 +46,7 @@
     .brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 800; }
     .brand-mark {
       width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center;
-      background: var(--blue); color: var(--white); font-weight: 900;
+      background: var(--blue); color: var(--white); font-weight: 900; box-shadow: var(--glow);
     }
     .nav-links { display: flex; gap: 1.4rem; font-size: 0.9rem; color: var(--light-muted); }
     .nav-links a:hover { color: var(--white); }
@@ -50,25 +54,37 @@
     .btn {
       display: inline-flex; align-items: center; gap: 0.45rem;
       padding: 0.7rem 1.2rem; border-radius: 9px; font-weight: 650; font-size: 0.9rem;
-      border: 1px solid transparent; cursor: pointer; transition: transform 0.16s ease;
+      border: 1px solid transparent; cursor: pointer; transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .btn:hover { transform: translateY(-2px); }
-    .btn-blue { background: var(--blue); color: var(--white); }
+    .btn-blue { background: var(--blue); color: var(--white); box-shadow: var(--glow); }
     .btn-ghost-light { border-color: var(--line-dark); color: var(--white); background: rgba(255,255,255,0.07); }
     .btn-soft { background: var(--soft); color: var(--ink); border-color: var(--line-light); }
 
+    .view { display: none; }
+    .view.active { display: block; }
+
     /* Hero */
     .hero {
+      position: relative;
       background: radial-gradient(circle at 80% 30%, rgba(22, 119, 255, 0.28), transparent 46%),
                   linear-gradient(180deg, var(--navy), var(--navy-2));
-      color: var(--white); border-bottom: 1px solid var(--line-dark);
+      color: var(--white); border-bottom: 1px solid var(--line-dark); overflow: hidden;
     }
+    #heroCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; opacity: 0.65; pointer-events: none; }
     .hero-inner {
+      position: relative; z-index: 2;
       max-width: var(--max); margin: 0 auto; padding: 4.5rem 1.5rem;
       display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 2.2rem; align-items: center;
     }
-    .kicker { font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; color: #7cc4ff; font-weight: 700; margin-bottom: 0.65rem; }
-    h1 { font-size: clamp(2.3rem, 5vw, 3.8rem); line-height: 1.06; font-weight: 850; margin-bottom: 0.9rem; }
+    .kicker {
+      font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: #7cc4ff; font-weight: 700; margin-bottom: 0.65rem;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.08;
+      font-weight: 850; margin-bottom: 0.9rem; color: var(--white);
+    }
     .roles {
       display: inline-flex; flex-wrap: wrap; gap: 0.35rem;
       background: rgba(255,255,255,0.07); border: 1px solid var(--line-dark);
@@ -79,38 +95,113 @@
       padding: 0.42rem 0.8rem; border-radius: 8px; font-weight: 650; font-size: 0.85rem; cursor: pointer;
     }
     .roles button.active { background: var(--blue); color: var(--white); }
-    .role-line { font-size: clamp(1.3rem, 2.5vw, 1.95rem); font-weight: 800; margin-bottom: 0.75rem; }
+    .role-line { font-size: clamp(1.25rem, 2.4vw, 1.85rem); font-weight: 800; margin-bottom: 0.75rem; min-height: 2.4em; }
     .hero-sub { color: var(--light-muted); max-width: 54ch; margin-bottom: 1.5rem; }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; }
 
     .hero-frame {
       aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden;
       border: 1px solid var(--line-dark); background: var(--navy);
+      transition: transform 0.2s ease-out;
     }
     .hero-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    .section { max-width: var(--max); margin: 0 auto; padding: 4.5rem 1.5rem; }
+    .section { max-width: var(--max); margin: 0 auto; padding: 4.2rem 1.5rem; }
     .label { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--blue); font-weight: 800; margin-bottom: 0.35rem; }
-    h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.15; margin-bottom: 0.8rem; }
+    h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); line-height: 1.15; margin-bottom: 0.8rem; }
 
-    /* Doors (video_1.mp4) */
-    .doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+    /* Arched Doors */
+    .doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.6rem; }
+    .door-wrap { perspective: 900px; }
     .door {
-      position: relative; min-height: 290px; border-radius: 18px; padding: 1.4rem;
-      display: flex; flex-direction: column; justify-content: flex-end; text-align: left;
-      color: var(--white); border: 0; cursor: pointer; overflow: hidden;
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      position: relative; width: 100%; min-height: 330px;
+      padding: 1.3rem 1.1rem 1.4rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+      color: var(--white); border: 2px solid rgba(124, 196, 255, 0.28);
+      border-radius: 140px 140px 16px 16px;
+      overflow: hidden; text-align: center; cursor: pointer;
+      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
     }
-    .door:hover { transform: translateY(-8px); box-shadow: 0 22px 40px rgba(7, 19, 36, 0.22); }
+    .door::after {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 14px);
+      pointer-events: none; opacity: 0.65;
+    }
+    .door:hover {
+      transform: rotateY(-6deg) translateY(-7px);
+      box-shadow: 16px 20px 42px rgba(7, 19, 36, 0.38);
+      border-color: #7cc4ff;
+    }
     .door-1 { background: linear-gradient(180deg, #1d6fe8, #0a2857); }
-    .door-2 { background: linear-gradient(180deg, #0b192c, #040b14); }
+    .door-2 { background: linear-gradient(180deg, #144999, #071324); }
     .door-3 { background: linear-gradient(180deg, #2a8cff, #0f3d7a); }
-    .door-4 { background: linear-gradient(180deg, #144999, #071324); }
-    .door small { opacity: 0.8; font-weight: 700; letter-spacing: 0.12em; margin-bottom: 0.35rem; }
-    .door strong { font-size: 1.2rem; margin-bottom: 0.35rem; }
-    .door span { font-size: 0.88rem; color: var(--light-muted); }
+    .door-4 { background: linear-gradient(180deg, #0d2240, #040b14); }
+    .door-plaque {
+      position: relative; z-index: 2; margin: 0.4rem auto 0;
+      background: linear-gradient(180deg, #ffffff, #cfe5ff); color: var(--navy);
+      border-radius: 8px; padding: 0.45rem 0.7rem;
+      font-size: 0.72rem; font-weight: 900; letter-spacing: 0.09em; text-transform: uppercase; width: 88%;
+    }
+    .door-knob {
+      position: relative; z-index: 2; align-self: flex-end;
+      width: 15px; height: 15px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff, #7cc4ff 55%, #1677ff);
+      margin-right: 0.4rem; margin-top: auto; margin-bottom: 1.5rem;
+    }
+    .door-bottom { position: relative; z-index: 2; }
+    .door-bottom strong { display: block; font-size: 1.05rem; margin-bottom: 0.2rem; }
+    .door-bottom span { display: block; font-size: 0.8rem; color: var(--light-muted); }
+    .door-enter { display: inline-block; margin-top: 0.5rem; font-size: 0.74rem; font-weight: 800; color: #7cc4ff; text-transform: uppercase; }
 
-    /* Stacked / Grid Cards */
+    /* Door Sub-View */
+    .door-page-hero {
+      background: radial-gradient(circle at 15% 35%, rgba(22, 119, 255, 0.28), transparent 46%),
+                  linear-gradient(180deg, var(--navy), var(--navy-2));
+      color: var(--white); border-bottom: 1px solid var(--line-dark); padding: 2.2rem 1.5rem 3rem;
+    }
+    .door-page-hero-inner { max-width: var(--max); margin: 0 auto; }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 0.45rem;
+      padding: 0.55rem 1rem; border-radius: 999px; border: 1px solid var(--line-dark);
+      background: rgba(255,255,255,0.07); color: var(--white); font-weight: 700; font-size: 0.85rem;
+      cursor: pointer; margin-bottom: 1.5rem;
+    }
+    .door-split { display: grid; grid-template-columns: 220px 1fr; gap: 2rem; align-items: center; }
+    .door-mini {
+      height: 280px; border-radius: 120px 120px 14px 14px;
+      border: 2px solid rgba(124, 196, 255, 0.45);
+      background: linear-gradient(180deg, #1d6fe8, #071324);
+      display: flex; flex-direction: column; justify-content: space-between; padding: 1rem 0.9rem;
+    }
+    .door-mini .plaque {
+      background: linear-gradient(180deg, #fff, #cfe5ff); color: var(--navy);
+      border-radius: 8px; padding: 0.45rem; font-size: 0.68rem; font-weight: 900; text-align: center;
+    }
+    .door-mini .knob {
+      align-self: flex-end; width: 15px; height: 15px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff, #7cc4ff 60%, #1677ff);
+    }
+    .door-facts { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.85rem; }
+    .fact-pill {
+      font-size: 0.8rem; font-weight: 700; padding: 0.35rem 0.8rem; border-radius: 999px;
+      background: rgba(255,255,255,0.08); border: 1px solid var(--line-dark); color: #d6e9ff;
+    }
+
+    /* Aligned Panes */
+    .panes-grid { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 1.5rem; }
+    .pane {
+      display: grid; grid-template-columns: 1.05fr 1fr;
+      background: var(--white); border: 1px solid var(--line-light); border-radius: 20px;
+      overflow: hidden; box-shadow: 0 12px 30px rgba(11, 25, 44, 0.07);
+    }
+    .pane-media { position: relative; min-height: 250px; background: var(--navy); }
+    .pane-media img, .pane-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pane-body { padding: 1.5rem; display: flex; flex-direction: column; justify-content: center; gap: 0.55rem; }
+    .pane-results { list-style: none; display: flex; flex-direction: column; gap: 0.3rem; margin: 0.25rem 0 0.55rem; }
+    .pane-results li { font-size: 0.88rem; color: var(--muted); padding-left: 1rem; position: relative; }
+    .pane-results li::before { content: '◆'; position: absolute; left: 0; font-size: 0.6rem; color: var(--blue); }
+
+    /* Projects Grid */
     .projects-top { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
     .filters { display: flex; flex-wrap: wrap; gap: 0.45rem; }
     .filter-btn {
@@ -118,19 +209,17 @@
       padding: 0.42rem 0.9rem; border-radius: 999px; font-size: 0.83rem; font-weight: 650; cursor: pointer;
     }
     .filter-btn.active { background: var(--blue); color: var(--white); border-color: var(--blue); }
-
     .stack-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; }
     .card {
-      position: sticky; top: 4.8rem;
       background: var(--white); border: 1px solid var(--line-light); border-radius: 20px;
-      overflow: hidden; box-shadow: 0 14px 34px rgba(11, 25, 44, 0.08);
+      overflow: hidden; box-shadow: 0 12px 30px rgba(11, 25, 44, 0.07);
     }
     .card.hidden { display: none; }
     .media { position: relative; aspect-ratio: 16 / 9; background: var(--navy); }
     .media img, .media video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .toggle {
       position: absolute; top: 0.7rem; right: 0.7rem; display: flex; gap: 0.25rem;
-      background: rgba(7, 19, 36, 0.86); padding: 0.25rem; border-radius: 8px;
+      background: rgba(7, 19, 36, 0.88); padding: 0.25rem; border-radius: 8px; z-index: 2;
     }
     .toggle button {
       background: transparent; color: var(--light-muted); border: 0;
@@ -138,23 +227,27 @@
     }
     .toggle button.active { background: var(--blue); color: var(--white); }
     .card-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; }
-    .tag { font-size: 0.76rem; font-weight: 800; color: var(--blue); text-transform: uppercase; letter-spacing: 0.06em; }
+    .tag { font-size: 0.75rem; font-weight: 800; color: var(--blue); text-transform: uppercase; letter-spacing: 0.06em; }
     .card-body p { color: var(--muted); font-size: 0.92rem; }
 
-    /* Back in Time (video_1.mp4) */
+    /* Marquee & Timeline */
+    .marquee-wrap { overflow: hidden; background: var(--navy); color: var(--white); padding: 1.15rem 0; }
+    .marquee-track { display: flex; gap: 3rem; white-space: nowrap; animation: marquee 28s linear infinite; font-weight: 700; }
+    .marquee-track span { color: var(--light-muted); }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+
     .time-band { background: var(--soft); border-top: 1px solid var(--line-light); border-bottom: 1px solid var(--line-light); }
-    .time-grid { display: grid; grid-template-columns: 0.75fr 1.25fr; gap: 2rem; align-items: start; }
+    .time-grid { display: grid; grid-template-columns: 0.75fr 1.25fr; gap: 2rem; }
     .time-sticky { position: sticky; top: 5.5rem; }
     .time-year { font-size: clamp(3.5rem, 8vw, 6rem); font-weight: 900; line-height: 0.95; color: var(--blue); }
     .time-list { display: flex; flex-direction: column; gap: 1rem; }
     .time-card { background: var(--white); border: 1px solid var(--line-light); border-radius: 16px; padding: 1.35rem; }
     .time-card small { color: var(--blue); font-weight: 800; }
 
-    /* CTA */
     .cta { background: linear-gradient(135deg, var(--navy), var(--blue)); color: var(--white); }
     .cta-inner { max-width: var(--max); margin: 0 auto; padding: 4.2rem 1.5rem; }
 
-    /* Funny Pitch Drawer */
+    /* Pitch FAB & Modal */
     .pitch-fab {
       position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 80;
       background: var(--navy); color: var(--white); border: 1px solid var(--line-dark);
@@ -170,8 +263,7 @@
     .pitch-drawer p { font-size: 0.9rem; color: var(--muted); margin: 0.55rem 0 0.9rem; }
     .pitch-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 
-    /* Modal */
-    .modal { position: fixed; inset: 0; display: none; place-items: center; background: rgba(7,19,36,0.85); padding: 1.5rem; z-index: 100; }
+    .modal { position: fixed; inset: 0; display: none; place-items: center; background: rgba(7,19,36,0.85); padding: 1.5rem; z-index: 120; }
     .modal.open { display: grid; }
     .modal-box { width: min(920px, 100%); background: var(--navy); color: var(--white); border-radius: 16px; overflow: hidden; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 1.2rem; border-bottom: 1px solid var(--line-dark); }
@@ -179,234 +271,200 @@
     .modal video { width: 100%; max-height: 72vh; background: #000; display: block; }
 
     @media (max-width: 920px) {
-      .hero-inner, .doors, .stack-grid, .time-grid { grid-template-columns: 1fr; }
-      .card, .time-sticky { position: static; }
+      .hero-inner, .doors, .stack-grid, .time-grid, .pane, .door-split { grid-template-columns: 1fr; }
+      .time-sticky { position: static; }
       .nav-links { display: none; }
+      .door-mini { max-width: 200px; margin: 0 auto; height: 240px; }
+      .pane-media { min-height: 210px; }
     }
   </style>
 </head>
 <body>
   <header class="nav">
     <div class="nav-inner">
-      <a class="brand" href="#home"><span class="brand-mark">PS</span><span>PHILANI SITHOLE</span></a>
+      <a class="brand" href="#home" data-nav="home"><span class="brand-mark">PS</span><span>PHILANI SITHOLE</span></a>
       <nav class="nav-links">
-        <a href="#doors">Doors</a>
-        <a href="#projects">Projects</a>
-        <a href="#timeline">Timeline</a>
-        <a href="#contact">Contact</a>
+        <a href="#doors" data-nav="doors">Doors</a>
+        <a href="#projects" data-nav="projects">Projects</a>
+        <a href="#timeline" data-nav="timeline">Timeline</a>
+        <a href="#contact" data-nav="contact">Contact</a>
       </nav>
-      <a class="btn btn-blue" href="#contact">Let's Connect →</a>
+      <a class="btn btn-blue" href="#contact" data-nav="contact">Let's Connect →</a>
     </div>
   </header>
 
-  <section id="home" class="hero">
-    <div class="hero-inner">
-      <div>
-        <div class="kicker">Industrial Engineer • Durban</div>
-        <h1>Hi, I'm Philani Sithole</h1>
-        <div class="roles" role="tablist">
-          <button type="button" class="active" data-role="ie">Lean &amp; DMAIC</button>
-          <button type="button" class="active" data-role="twin" style="display:none;"></button>
-          <button type="button" data-role="twin">Digital Twins</button>
-          <button type="button" data-role="bi">Power BI &amp; Gantt</button>
-          <button type="button" data-role="ai">AI &amp; Portals</button>
+  <div id="view-home" class="view active">
+    <section id="home" class="hero">
+      <canvas id="heroCanvas"></canvas>
+      <div class="hero-inner">
+        <div>
+          <div class="kicker">Industrial Engineer • Durban</div>
+          <h1 id="heroTitle">Hi, I'm Philani Sithole</h1>
+          <div class="roles" role="tablist">
+            <button type="button" class="active" data-role="ie">Lean &amp; Six Sigma</button>
+            <button type="button" data-role="twin">Digital Twins</button>
+            <button type="button" data-role="bi">Power BI &amp; Gantt</button>
+            <button type="button" data-role="ai">AI &amp; Portals</button>
+          </div>
+          <div id="roleLine" class="role-line">Balancing lines to 97% &amp; cutting waits from 40m to &lt;15m.</div>
+          <p class="hero-sub">
+            BEngTech Industrial Engineering (DUT). Interactive portfolio showcasing my photos
+            and walkthrough videos across operations, reliability analytics, and automation.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-blue" href="#doors" data-nav="doors">Enter the Doors →</a>
+            <a class="btn btn-ghost-light" href="resume.pdf" download>Download Resume ↓</a>
+          </div>
         </div>
-        <div id="roleLine" class="role-line">Balancing lines to 97% &amp; cutting waits from 40m to &lt;15m.</div>
-        <p class="hero-sub">
-          BEngTech Industrial Engineering (DUT). Interactive portfolio showcasing my photos
-          and walkthrough videos across operations, reliability analytics, and automation.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-blue" href="#projects">See My Work →</a>
-          <a class="btn btn-ghost-light" href="resume.pdf" download>Download Resume ↓</a>
-        </div>
-      </div>
-      <div class="hero-frame">
-        <img src="media/hero-bg.jpg" alt="Philani Sithole portrait" />
-      </div>
-    </div>
-  </section>
-
-  <!-- Magic happens behind the doors -->
-  <section id="doors" class="section">
-    <div class="label">Interactive Entry</div>
-    <h2>Magic happens behind the doors</h2>
-    <div class="doors">
-      <button type="button" class="door door-1" data-jump="ci">
-        <small>DOOR 01</small>
-        <strong>Flow &amp; Balancing</strong>
-        <span>2D cost twins, 85%→97% balancing, waste walks &amp; time studies.</span>
-      </button>
-      <button type="button" class="door door-2" data-jump="ai">
-        <small>DOOR 02</small>
-        <strong>AI &amp; Requisitions</strong>
-        <span>Digital approvals (40m→&lt;15m) &amp; AI shortage scanner (&lt;2m).</span>
-      </button>
-      <button type="button" class="door door-3" data-jump="reliability">
-        <small>DOOR 03</small>
-        <strong>3D GLB &amp; Reliability</strong>
-        <span>SketchUp GLB extractor, Power BI MTBF/MTTR &amp; 25th-pct Gantt.</span>
-      </button>
-      <button type="button" class="door door-4" data-jump="portal">
-        <small>DOOR 04</small>
-        <strong>Millwright Portal</strong>
-        <span>Job cards, spares tracking, condition checks &amp; PDF reports.</span>
-      </button>
-    </div>
-  </section>
-
-  <!-- Stacked Project Cards -->
-  <section id="projects" class="section">
-    <div class="projects-top">
-      <div>
-        <div class="label">Workstreams</div>
-        <h2>Photos &amp; Videos</h2>
-      </div>
-      <div class="filters">
-        <button type="button" class="filter-btn active" data-filter="all">All (7)</button>
-        <button type="button" class="filter-btn" data-filter="ci">Flow &amp; CI</button>
-        <button type="button" class="filter-btn" data-filter="ai">AI &amp; Requisitions</button>
-        <button type="button" class="filter-btn" data-filter="reliability">3D &amp; Reliability</button>
-        <button type="button" class="filter-btn" data-filter="portal">Millwright Portal</button>
-      </div>
-    </div>
-
-    <div class="stack-grid">
-      <article class="card" data-cats="ci" data-video="media/am-2d-twin.mp4" data-title="2D Warehouse Twin & Slotting Cost Model">
-        <div class="media">
-          <img class="m-img" src="media/am-2d-twin.jpg" alt="2D Warehouse Twin" />
-          <video class="m-vid" muted loop playsinline preload="metadata" style="display:none;"><source src="media/am-2d-twin.mp4" type="video/mp4" /></video>
-          <div class="toggle"><button type="button" class="active" data-mode="img">Photo</button><button type="button" data-mode="vid">Video</button></div>
-        </div>
-        <div class="card-body">
-          <div class="tag">2D Digital Twin</div>
-          <h3>Warehouse Movement &amp; Cost Model</h3>
-          <p>Mapped shelf-capture and movement costs in 2D; relocation modeling projected R85,000+ in savings.</p>
-          <button type="button" class="btn btn-soft open-modal">Watch Video ▶</button>
-        </div>
-      </article>
-
-      <article class="card" data-cats="ci" data-video="media/am-line-balancing.mp4" data-title="Line Balancing (85% → 97%)">
-        <div class="media">
-          <img class="m-img" src="media/am-line-balancing.jpg" alt="Line Balancing" />
-          <video class="m-vid" muted loop playsinline preload="metadata" style="display:none;"><source src="media/am-line-balancing.mp4" type="video/mp4" /></video>
-          <div class="toggle"><button type="button" class="active" data-mode="img">Photo</button><button type="button" data-mode="vid">Video</button></div>
-        </div>
-        <div class="card-body">
-          <div class="tag">Line Balancing</div>
-          <h3>Throughput &amp; Station Balance</h3>
-          <p>Improved balance efficiency from 85% to 97% and raised hourly output per CV records.</p>
-          <button type="button" class="btn btn-soft open-modal">Watch Video ▶</button>
-        </div>
-      </article>
-
-      <article class="card" data-cats="ai" data-video="media/am-dmaic-requisition.mp4" data-title="DMAIC Shortages & Digital Requisition">
-        <div class="media">
-          <img class="m-img" src="media/am-dmaic-requisition.jpg" alt="DMAIC Requisition" />
-          <video class="m-vid" muted loop playsinline preload="metadata" style="display:none;"><source src="media/am-dmaic-requisition.mp4" type="video/mp4" /></video>
-          <div class="toggle"><button type="button" class="active" data-mode="img">Photo</button><button type="button" data-mode="vid">Video</button></div>
-        </div>
-        <div class="card-body">
-          <div class="tag">DMAIC • Requisitions</div>
-          <h3>Shortage Root Causes &amp; Approvals</h3>
-          <p>Tackled forecasting, supplier defect returns, floor defects &amp; planning; cut store waits from 40m to &lt;15m.</p>
-          <button type="button" class="btn btn-soft open-modal">Watch Video ▶</button>
-        </div>
-      </article>
-
-      <article class="card" data-cats="ai" data-video="media/am-ai-scanner.mp4" data-title="Consumables Allocation & AI Scanner">
-        <div class="media">
-          <img class="m-img" src="media/am-ai-scanner.jpg" alt="AI Scanner" />
-          <video class="m-vid" muted loop playsinline preload="metadata" style="display:none;"><source src="media/am-ai-scanner.mp4" type="video/mp4" /></video>
-          <div class="toggle"><button type="button" class="active" data-mode="img">Photo</button><button type="button" data-mode="vid">Video</button></div>
-        </div>
-        <div class="card-body">
-          <div class="tag">Phase 1 &amp; 2 • AI</div>
-          <h3>Weekly Consumables &amp; Pickup Scanner</h3>
-          <p>Allocated weekly consumables from form frequency and used AI to scan shortages (&gt;8m → &lt;2m).</p>
-          <button type="button" class="btn btn-soft open-modal">Watch Video ▶</button>
-        </div>
-      </article>
-
-      <article class="card" data-cats="ci" data-video="media/am-waste-walks.mp4" data-title="Waste Walks, Time Studies & CI">
-        <div class="media">
-          <img class="m-img" src="media/am-waste-walks.jpg" alt="Waste Walks" />
-          <video class="m-vid" muted loop playsinline preload="metadata" style="display:none;"><source src="media/am-waste-walks.mp4" type="video/mp4" /></video>
-          <div class="toggle"><button type="button" class="active" data-mode="img">Photo</button><button type="button" data-mode="vid">Video</button></div>
-        </div>
-        <div class="card-body">
-          <div class="tag">Gemba • Time Studies</div>
-          <h3>Waste Walks &amp; CI Execution</h3>
-          <p>Recurring shop-floor waste walks, multi-operation time studies, and continuous improvement rollouts.</p>
-          <button type="button" class="btn btn-soft open-modal">Watch Video ▶</button>
-        </div>
-      </article>
-
-      <article class="card" data-cats="reliability" data-video="media/cl-3d-glb-powerbi.mp4" data-title="3D GLB Extractor, MTBF/MTTR & Gantt">
-        <div class="media">
-          <img class="m-img" src="media/cl-3d-glb-powerbi.jpg" alt="3D GLB Power BI" />
-          <video class="m-vid" muted loop playsinline preload="metadata" style="display:none;"><source src="media/cl-3d-glb-powerbi.mp4" type="video/mp4" /></video>
-          <div class="toggle"><button type="button" class="active" data-mode="img">Photo</button><button type="button" data-mode="vid">Video</button></div>
-        </div>
-        <div class="card-body">
-          <div class="tag">GLB • Power BI • Gantt</div>
-          <h3>Component Twin &amp; PM Forecasting</h3>
-          <p>SketchUp GLB instance extraction, Smartsheet job cards, MTBF/MTTR, and 25th-percentile repair-interval Gantt.</p>
-          <button type="button" class="btn btn-soft open-modal">Watch Video ▶</button>
-        </div>
-      </article>
-
-      <article class="card" data-cats="portal" data-video="media/cl-millwright-portal.mp4" data-title="Millwrights Maintenance Portal">
-        <div class="media">
-          <img class="m-img" src="media/cl-millwright-portal.jpg" alt="Millwrights Portal" />
-          <video class="m-vid" muted loop playsinline preload="metadata" style="display:none;"><source src="media/cl-millwright-portal.mp4" type="video/mp4" /></video>
-          <div class="toggle"><button type="button" class="active" data-mode="img">Photo</button><button type="button" data-mode="vid">Video</button></div>
-        </div>
-        <div class="card-body">
-          <div class="tag">Portal • Spares • Checks</div>
-          <h3>Millwrights Portal &amp; Condition Checks</h3>
-          <p>Job cards, Gantt schedules, spares tracking, and condition checklists with automated PDF reporting.</p>
-          <button type="button" class="btn btn-soft open-modal">Watch Video ▶</button>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <!-- Let's go back in time -->
-  <section id="timeline" class="time-band">
-    <div class="section time-grid">
-      <div class="time-sticky">
-        <div class="label">Progression</div>
-        <h2>Let's go back in time.</h2>
-        <div id="timeYear" class="time-year">2026</div>
-      </div>
-      <div class="time-list">
-        <div class="time-card" data-year="2026">
-          <small>2026 • ASSET MANAGEMENT &amp; AUTOMATION</small>
-          <h3>Millwright Portal, GLB Twins &amp; MTBF/MTTR</h3>
-          <p style="color:var(--muted);">Built component-level reliability dashboards, 25th-percentile Gantt logic, and maintenance portals.</p>
-        </div>
-        <div class="time-card" data-year="2026">
-          <small>2026 • LEAN SIX SIGMA &amp; AI</small>
-          <h3>2D Cost Twins, Balancing &amp; Shortage AI</h3>
-          <p style="color:var(--muted);">Cut requisition waits from 40m to &lt;15m, balanced lines to 97%, and automated shortage scanning.</p>
-        </div>
-        <div class="time-card" data-year="2026">
-          <small>DUT • BENGTECH INDUSTRIAL ENGINEERING</small>
-          <h3>Manufacturing, Pneumatics &amp; Green Belt</h3>
-          <p style="color:var(--muted);">Grounded in time studies, waste walks, statistical controls, and practical shop-floor problem solving.</p>
+        <div class="hero-frame" id="heroFrame">
+          <img src="media/hero-bg.jpg" alt="Philani Sithole portrait" />
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section id="contact" class="cta">
-    <div class="cta-inner">
-      <div class="label" style="color:#b8deff;">Let's Build Something Great</div>
-      <h2 style="color:var(--white);">Ready to Optimize Operations?</h2>
-      <a class="btn btn-blue" href="mailto:philani@example.com">Get In Touch →</a>
+    <section id="doors" class="section">
+      <div class="label">Interactive Entry</div>
+      <h2>Magic happens behind the doors</h2>
+      <div class="doors">
+        <div class="door-wrap">
+          <button type="button" class="door door-1" data-door="ci">
+            <span class="door-plaque">LEAN &amp; SIX SIGMA</span>
+            <span class="door-knob" aria-hidden="true"></span>
+            <span class="door-bottom">
+              <strong>Door 01 · Flow &amp; CI</strong>
+              <span>2D cost twin, 85%→97% balancing, waste walks &amp; time studies.</span>
+              <span class="door-enter">Open door →</span>
+            </span>
+          </button>
+        </div>
+        <div class="door-wrap">
+          <button type="button" class="door door-2" data-door="ai">
+            <span class="door-plaque">AI &amp; REQUISITIONS</span>
+            <span class="door-knob" aria-hidden="true"></span>
+            <span class="door-bottom">
+              <strong>Door 02 · Approvals &amp; AI</strong>
+              <span>Digital requisitions (40m→&lt;15m) &amp; AI shortage scanner (&lt;2m).</span>
+              <span class="door-enter">Open door →</span>
+            </span>
+          </button>
+        </div>
+        <div class="door-wrap">
+          <button type="button" class="door door-3" data-door="reliability">
+            <span class="door-plaque">3D TWINS &amp; RELIABILITY</span>
+            <span class="door-knob" aria-hidden="true"></span>
+            <span class="door-bottom">
+              <strong>Door 03 · GLB &amp; Power BI</strong>
+              <span>SketchUp GLB extractor, MTBF/MTTR &amp; 25th-pct Gantt.</span>
+              <span class="door-enter">Open door →</span>
+            </span>
+          </button>
+        </div>
+        <div class="door-wrap">
+          <button type="button" class="door door-4" data-door="portal">
+            <span class="door-plaque">MILLWRIGHT PORTAL</span>
+            <span class="door-knob" aria-hidden="true"></span>
+            <span class="door-bottom">
+              <strong>Door 04 · Maintenance</strong>
+              <span>Job cards, spares tracking, condition checks &amp; PDF reports.</span>
+              <span class="door-enter">Open door →</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="section">
+      <div class="projects-top">
+        <div>
+          <div class="label">Workstreams</div>
+          <h2>Photos &amp; Videos</h2>
+        </div>
+        <div class="filters">
+          <button type="button" class="filter-btn active" data-filter="all">All (7)</button>
+          <button type="button" class="filter-btn" data-filter="ci">Lean &amp; Six Sigma</button>
+          <button type="button" class="filter-btn" data-filter="ai">AI &amp; Requisitions</button>
+          <button type="button" class="filter-btn" data-filter="reliability">3D &amp; Reliability</button>
+          <button type="button" class="filter-btn" data-filter="portal">Millwright Portal</button>
+        </div>
+      </div>
+      <div class="stack-grid" id="homeProjectsGrid"></div>
+    </section>
+
+    <div class="marquee-wrap">
+      <div class="marquee-track">
+        <span>Power BI</span><span>Power Apps</span><span>Power Automate</span><span>Smartsheet</span>
+        <span>Lean Six Sigma</span><span>DMAIC</span><span>Digital Twins</span><span>MTBF/MTTR</span>
+        <span>SketchUp GLB</span><span>SAP Business One</span><span>n8n Automation</span><span>SPC / Cpk</span>
+        <span>Power BI</span><span>Power Apps</span><span>Power Automate</span><span>Smartsheet</span>
+        <span>Lean Six Sigma</span><span>DMAIC</span><span>Digital Twins</span><span>MTBF/MTTR</span>
+        <span>SketchUp GLB</span><span>SAP Business One</span><span>n8n Automation</span><span>SPC / Cpk</span>
+      </div>
     </div>
-  </section>
+
+    <section id="timeline" class="time-band">
+      <div class="section time-grid">
+        <div class="time-sticky">
+          <div class="label">Progression</div>
+          <h2>Let's go back in time.</h2>
+          <div class="time-year">2026</div>
+        </div>
+        <div class="time-list">
+          <div class="time-card">
+            <small>2026 • ASSET MANAGEMENT &amp; AUTOMATION</small>
+            <h3>Millwright Portal, GLB Twins &amp; MTBF/MTTR</h3>
+            <p style="color:var(--muted);">Built component-level reliability dashboards, 25th-percentile Gantt logic, and maintenance portals.</p>
+          </div>
+          <div class="time-card">
+            <small>2026 • LEAN SIX SIGMA &amp; AI</small>
+            <h3>2D Cost Twins, Balancing &amp; Shortage AI</h3>
+            <p style="color:var(--muted);">Cut requisition waits from 40m to &lt;15m, balanced lines to 97%, and automated shortage scanning.</p>
+          </div>
+          <div class="time-card">
+            <small>DUT • BENGTECH INDUSTRIAL ENGINEERING</small>
+            <h3>Manufacturing, Pneumatics &amp; Green Belt</h3>
+            <p style="color:var(--muted);">Grounded in time studies, waste walks, statistical controls, and practical shop-floor problem solving.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="cta">
+      <div class="cta-inner">
+        <div class="label" style="color:#b8deff;">Let's Build Something Great</div>
+        <h2 style="color:var(--white);">Ready to Optimize Operations?</h2>
+        <a class="btn btn-blue" href="mailto:philani@example.com">Get In Touch →</a>
+      </div>
+    </section>
+  </div>
+
+  <div id="view-door" class="view">
+    <section class="door-page-hero">
+      <div class="door-page-hero-inner">
+        <button type="button" class="back-btn" id="backToDoors">← Back to the doors</button>
+        <div class="door-split">
+          <div class="door-mini">
+            <span class="plaque" id="doorMiniPlaque">LEAN &amp; SIX SIGMA</span>
+            <span class="knob" aria-hidden="true"></span>
+          </div>
+          <div class="door-meta">
+            <div class="kicker" id="doorPageKicker">Door 01 · Category</div>
+            <h1 id="doorPageTitle">Lean &amp; Six Sigma</h1>
+            <p id="doorPageBlurb"></p>
+            <div class="door-facts" id="doorPageFacts"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="label">Inside this door</div>
+      <h2 id="doorPanesTitle">Things I did</h2>
+      <div class="panes-grid" id="doorPanes"></div>
+      <div style="margin-top: 2.2rem; display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: space-between;">
+        <button type="button" class="btn btn-blue" id="backToDoorsBottom">← Back to the doors</button>
+        <button type="button" class="btn btn-soft" id="nextDoorBtn">Next door →</button>
+      </div>
+    </section>
+  </div>
 
   <button type="button" id="pitchFab" class="pitch-fab">🎤 Who Am I? (Funny)</button>
   <div id="pitchDrawer" class="pitch-drawer">
@@ -429,66 +487,228 @@
   </div>
 
   <script>
+    const DOOR_DATA = {
+      ci: {
+        num: "01", plaque: "LEAN & SIX SIGMA", title: "Lean & Six Sigma", next: "ai",
+        blurb: "Shop-floor flow, line balancing, 2D cost twins, waste walks and time studies with measured savings.",
+        facts: ["85% → 97% Line Balance", "R85,000+ Movement Savings", "Gemba & Time Studies"],
+        panesTitle: "Lean & Six Sigma — What I did",
+        panes: [
+          { tag: "2D Digital Twin", title: "Warehouse Movement & Cost Model", desc: "Mapped shelf-capture and movement costs in 2D; relocation modeling projected R85,000+ in savings.", results: ["Shelf-capture frequency & pick-path modelled", "Slotting scenarios compared by movement cost", "Projected R85,000+ annualised savings"], img: "media/am-2d-twin.jpg", vid: "media/am-2d-twin.mp4" },
+          { tag: "Line Balancing", title: "Throughput & Station Balance (85% → 97%)", desc: "Improved balance efficiency from 85% to 97% and raised hourly output per CV records.", results: ["Station cycle times re-measured across line", "Bottleneck work content redistributed", "Balance efficiency raised 85% → 97%"], img: "media/am-line-balancing.jpg", vid: "media/am-line-balancing.mp4" },
+          { tag: "Gemba • Time Studies", title: "Waste Walks & CI Execution", desc: "Recurring shop-floor waste walks, multi-operation time studies, and continuous improvement rollouts.", results: ["Logged waits, walking, reaching & rework", "Established true cycle times per station", "CI actions tracked to verified closure"], img: "media/am-waste-walks.jpg", vid: "media/am-waste-walks.mp4" }
+        ]
+      },
+      ai: {
+        num: "02", plaque: "AI & REQUISITIONS", title: "AI & Requisitions", next: "reliability",
+        blurb: "Turned paper store queues into a digital approval flow and trained an AI scanner to read shortage lists in under two minutes.",
+        facts: ["40m → <15m Wait Time", ">8m → <2m AI Scan", "DMAIC Root Causes"],
+        panesTitle: "AI & Requisitions — What I did",
+        panes: [
+          { tag: "DMAIC • Requisitions", title: "Shortage Root Causes & Digital Requisition", desc: "Tackled forecasting, supplier defect returns, floor defects & planning; cut store waits from 40m to <15m.", results: ["DMAIC applied to 4 shortage root causes", "Digital approval flow replaced paper trails", "Store waiting time cut 40m → <15m"], img: "media/am-dmaic-requisition.jpg", vid: "media/am-dmaic-requisition.mp4" },
+          { tag: "Phase 1 & 2 • AI", title: "Weekly Consumables & AI Pickup Scanner", desc: "Allocated weekly consumables from form frequency and used AI to scan shortages (>8m → <2m).", results: ["Consumables allocated from historical frequency", "AI reads pickup lists & flags shortages", "Shortage scanning reduced >8m → <2m"], img: "media/am-ai-scanner.jpg", vid: "media/am-ai-scanner.mp4" }
+        ]
+      },
+      reliability: {
+        num: "03", plaque: "3D TWINS & RELIABILITY", title: "3D Twins & Reliability", next: "portal",
+        blurb: "Extracted SketchUp GLB component instances and turned job-card history into Power BI MTBF/MTTR and a 25th-percentile repair Gantt.",
+        facts: ["SketchUp GLB", "Power BI MTBF/MTTR", "25th-Pct Gantt"],
+        panesTitle: "3D Twins & Reliability — What I did",
+        panes: [
+          { tag: "GLB • Power BI • Gantt", title: "3D GLB Extractor, MTBF/MTTR & PM Gantt", desc: "SketchUp GLB instance extraction, Smartsheet job cards, MTBF/MTTR, and 25th-percentile repair-interval Gantt.", results: ["GLB instances extracted & tied to asset tags", "MTBF/MTTR built from Smartsheet job cards", "25th-percentile interval drives PM Gantt"], img: "media/cl-3d-glb-powerbi.jpg", vid: "media/cl-3d-glb-powerbi.mp4" }
+        ]
+      },
+      portal: {
+        num: "04", plaque: "MILLWRIGHT PORTAL", title: "Millwright Portal", next: "ci",
+        blurb: "One practical maintenance portal for job cards, Gantt schedules, spares tracking, condition checklists, and automated PDF reports.",
+        facts: ["Job Cards & Gantt", "Spares Tracking", "Automated PDF Reports"],
+        panesTitle: "Millwright Portal — What I did",
+        panes: [
+          { tag: "Portal • Spares • Checks", title: "Millwrights Maintenance Portal & Condition Checks", desc: "Job cards, Gantt schedules, spares tracking, and condition checklists with automated PDF reporting.", results: ["Job cards tracked from request to close-out", "Gantt view of planned vs actual work", "Condition checks generate automated PDFs"], img: "media/cl-millwright-portal.jpg", vid: "media/cl-millwright-portal.mp4" }
+        ]
+      }
+    };
+
+    // Single source of truth for the 7 home cards derived from DOOR_DATA
+    const homeGrid = document.getElementById('homeProjectsGrid');
+    homeGrid.innerHTML = Object.entries(DOOR_DATA).flatMap(([cat, d]) =>
+      d.panes.map(p => `
+        <article class="card" data-cats="${cat}" data-video="${p.vid}" data-title="${p.title}">
+          <div class="media">
+            <img class="m-img" src="${p.img}" alt="${p.title}" />
+            <video class="m-vid" muted loop playsinline preload="metadata" style="display:none;"><source src="${p.vid}" type="video/mp4" /></video>
+            <div class="toggle"><button type="button" class="active" data-mode="img">Photo</button><button type="button" data-mode="vid">Video</button></div>
+          </div>
+          <div class="card-body">
+            <div class="tag">${p.tag}</div>
+            <h3>${p.title}</h3>
+            <p>${p.desc}</p>
+            <button type="button" class="btn btn-soft open-modal">Watch Video ▶</button>
+          </div>
+        </article>
+      `)
+    ).join('');
+
+    const viewHome = document.getElementById('view-home');
+    const viewDoor = document.getElementById('view-door');
+    let currentDoorKey = 'ci';
+
+    function bindMediaControls(scope) {
+      scope.querySelectorAll('.media, .pane-media').forEach(box => {
+        const img = box.querySelector('img');
+        const vid = box.querySelector('video');
+        box.querySelectorAll('.toggle button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const isVid = btn.dataset.mode === 'vid';
+            box.querySelectorAll('.toggle button').forEach(b => b.classList.toggle('active', b === btn));
+            img.style.display = isVid ? 'none' : 'block';
+            vid.style.display = isVid ? 'block' : 'none';
+            if (isVid) vid.play().catch(() => {}); else vid.pause();
+          });
+        });
+      });
+    }
+    bindMediaControls(homeGrid);
+
+    function openDoorPage(key, pushHash = true) {
+      const d = DOOR_DATA[key] || DOOR_DATA.ci;
+      currentDoorKey = key in DOOR_DATA ? key : 'ci';
+      viewHome.classList.remove('active');
+      viewDoor.classList.add('active');
+      document.getElementById('doorMiniPlaque').textContent = d.plaque;
+      document.getElementById('doorPageKicker').textContent = `Door ${d.num} · ${d.plaque}`;
+      document.getElementById('doorPageTitle').textContent = d.title;
+      document.getElementById('doorPageBlurb').textContent = d.blurb;
+      document.getElementById('doorPanesTitle').textContent = d.panesTitle;
+      document.getElementById('doorPageFacts').innerHTML = d.facts.map(f => `<span class="fact-pill">${f}</span>`).join('');
+      const panesEl = document.getElementById('doorPanes');
+      panesEl.innerHTML = d.panes.map(p => `
+        <article class="pane" data-title="${p.title}" data-video="${p.vid}">
+          <div class="pane-media">
+            <img src="${p.img}" alt="${p.title}" />
+            <video muted loop playsinline preload="metadata" style="display:none;"><source src="${p.vid}" type="video/mp4" /></video>
+            <div class="toggle"><button type="button" class="active" data-mode="img">Photo</button><button type="button" data-mode="vid">Video</button></div>
+          </div>
+          <div class="pane-body">
+            <div class="tag">${p.tag}</div>
+            <h3>${p.title}</h3>
+            <p>${p.desc}</p>
+            <ul class="pane-results">${p.results.map(r => `<li>${r}</li>`).join('')}</ul>
+            <div><button type="button" class="btn btn-blue watch-pane">Watch Video ▶</button></div>
+          </div>
+        </article>
+      `).join('');
+      bindMediaControls(panesEl);
+      panesEl.querySelectorAll('.watch-pane').forEach(btn => {
+        const pane = btn.closest('.pane');
+        btn.addEventListener('click', () => openModal(pane.dataset.title, pane.dataset.video));
+      });
+      if (pushHash) history.pushState(null, '', '#door-' + currentDoorKey);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showHomeView(targetSection = 'doors', pushHash = true) {
+      viewDoor.classList.remove('active');
+      viewHome.classList.add('active');
+      if (pushHash) history.pushState(null, '', '#' + targetSection);
+      requestAnimationFrame(() => document.getElementById(targetSection)?.scrollIntoView({ behavior: 'smooth' }));
+    }
+
+    document.querySelectorAll('.door[data-door]').forEach(btn => btn.addEventListener('click', () => openDoorPage(btn.dataset.door, true)));
+    document.getElementById('backToDoors').addEventListener('click', () => showHomeView('doors', true));
+    document.getElementById('backToDoorsBottom').addEventListener('click', () => showHomeView('doors', true));
+    document.getElementById('nextDoorBtn').addEventListener('click', () => openDoorPage(DOOR_DATA[currentDoorKey].next, true));
+    document.querySelectorAll('[data-nav]').forEach(a => a.addEventListener('click', (e) => { e.preventDefault(); showHomeView(a.dataset.nav, true); }));
+
+    function handleRouteFromUrl() {
+      const hash = location.hash.replace('#', '');
+      if (hash.startsWith('door-') && DOOR_DATA[hash.replace('door-', '')]) openDoorPage(hash.replace('door-', ''), false);
+      else { viewDoor.classList.remove('active'); viewHome.classList.add('active'); }
+    }
+    window.addEventListener('popstate', handleRouteFromUrl);
+    handleRouteFromUrl();
+
+    // Roles switcher
     const lines = {
       ie: "Balancing lines to 97% & cutting waits from 40m to <15m.",
       twin: "2D cost twins (R85k+) & SketchUp GLB instance extractors.",
       bi: "Power BI MTBF/MTTR + 25th-percentile repair-interval Gantt.",
       ai: "AI pickup-list shortage scanners (<2m) & Millwright portals."
     };
-    document.querySelectorAll(".roles button[data-role]").forEach((btn) => {
-      if (!lines[btn.dataset.role]) return;
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".roles button").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("roleLine").textContent = lines[btn.dataset.role];
+    document.querySelectorAll('.roles button[data-role]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.roles button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('roleLine').textContent = lines[btn.dataset.role];
       });
     });
 
-    const filterBtns = document.querySelectorAll(".filter-btn");
-    const cards = document.querySelectorAll(".card");
-    function setFilter(f) {
-      filterBtns.forEach((b) => b.classList.toggle("active", b.dataset.filter === f));
-      cards.forEach((c) => c.classList.toggle("hidden", f !== "all" && !c.dataset.cats.split(" ").includes(f)));
-    }
-    filterBtns.forEach((b) => b.addEventListener("click", () => setFilter(b.dataset.filter)));
-    document.querySelectorAll(".door").forEach((d) => {
-      d.addEventListener("click", () => { setFilter(d.dataset.jump); document.getElementById("projects").scrollIntoView({ behavior: "smooth" }); });
-    });
-
-    const modal = document.getElementById("videoModal");
-    const modalVideo = document.getElementById("modalVideo");
-    const modalTitle = document.getElementById("modalTitle");
-    cards.forEach((card) => {
-      const img = card.querySelector(".m-img");
-      const vid = card.querySelector(".m-vid");
-      card.querySelectorAll(".toggle button").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const isVid = btn.dataset.mode === "vid";
-          card.querySelectorAll(".toggle button").forEach((b) => b.classList.toggle("active", b === btn));
-          img.style.display = isVid ? "none" : "block";
-          vid.style.display = isVid ? "block" : "none";
-          if (isVid) vid.play().catch(() => {}); else vid.pause();
-        });
-      });
-      card.querySelector(".open-modal").addEventListener("click", () => {
-        modalTitle.textContent = card.dataset.title;
-        modalVideo.src = card.dataset.video;
-        modal.classList.add("open");
-        modalVideo.play().catch(() => {});
+    // Filters + modal
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('#homeProjectsGrid .card');
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.filter;
+        filterBtns.forEach(b => b.classList.toggle('active', b === btn));
+        cards.forEach(c => c.classList.toggle('hidden', f !== 'all' && !c.dataset.cats.split(' ').includes(f)));
       });
     });
-    function closeModal() { modalVideo.pause(); modalVideo.removeAttribute("src"); modal.classList.remove("open"); }
-    document.getElementById("modalClose").addEventListener("click", closeModal);
-    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
 
-    const drawer = document.getElementById("pitchDrawer");
-    document.getElementById("pitchFab").addEventListener("click", () => drawer.classList.toggle("open"));
-    document.getElementById("pitchClose").addEventListener("click", () => drawer.classList.remove("open"));
-    document.getElementById("speakBtn").addEventListener("click", () => {
-      if (!("speechSynthesis" in window)) return;
+    const modal = document.getElementById('videoModal');
+    const modalVideo = document.getElementById('modalVideo');
+    const modalTitle = document.getElementById('modalTitle');
+    function openModal(title, src) { modalTitle.textContent = title; modalVideo.src = src; modal.classList.add('open'); modalVideo.play().catch(() => {}); }
+    function closeModal() { modalVideo.pause(); modalVideo.removeAttribute('src'); modal.classList.remove('open'); }
+    cards.forEach(c => c.querySelector('.open-modal').addEventListener('click', () => openModal(c.dataset.title, c.dataset.video)));
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+    // Pitch drawer
+    const drawer = document.getElementById('pitchDrawer');
+    document.getElementById('pitchFab').addEventListener('click', () => drawer.classList.toggle('open'));
+    document.getElementById('pitchClose').addEventListener('click', () => drawer.classList.remove('open'));
+    document.getElementById('speakBtn').addEventListener('click', () => {
+      if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById("pitchText").textContent));
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(document.getElementById('pitchText').textContent));
     });
+
+    // Three.js hero particles (desktop/capable devices)
+    (function initHeroParticles() {
+      const canvas = document.getElementById('heroCanvas');
+      const hero = document.querySelector('.hero');
+      if (!canvas || !window.THREE || window.innerWidth < 768) return;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(60, hero.clientWidth / hero.clientHeight, 0.1, 1000);
+      camera.position.z = 5;
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setSize(hero.clientWidth, hero.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      const count = 320;
+      const pos = new Float32Array(count * 3);
+      const vel = [];
+      for (let i = 0; i < count; i++) {
+        pos[i*3] = (Math.random() - 0.5) * 12;
+        pos[i*3+1] = (Math.random() - 0.5) * 8;
+        pos[i*3+2] = (Math.random() - 0.5) * 6;
+        vel.push((Math.random() - 0.5) * 0.003, (Math.random() - 0.5) * 0.003, (Math.random() - 0.5) * 0.003);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x7cc4ff, size: 0.035, transparent: true, opacity: 0.8 })));
+      (function loop() {
+        requestAnimationFrame(loop);
+        const a = geo.attributes.position.array;
+        for (let i = 0; i < count; i++) {
+          a[i*3] += vel[i*3]; a[i*3+1] += vel[i*3+1]; a[i*3+2] += vel[i*3+2];
+          if (Math.abs(a[i*3]) > 6) vel[i*3] *= -1;
+          if (Math.abs(a[i*3+1]) > 4) vel[i*3+1] *= -1;
+          if (Math.abs(a[i*3+2]) > 3) vel[i*3+2] *= -1;
+        }
+        geo.attributes.position.needsUpdate = true;
+        renderer.render(scene, camera);
+      })();
+    })();
   </script>
 </body>
 </html>
